@@ -202,3 +202,15 @@ textarea{resize:none;min-height:100px}
 .tr1{margin:0;font-size:14px;color:#7b5a8e}.tf{margin:8px 0 2px;font-size:16.5px;line-height:1.9;color:var(--deep)}.tsr{margin:0;font-size:13px;color:#9a7ab0}
 .tit.on{background:linear-gradient(135deg,#c9728f,#9066c4)!important;border-color:#a96db0!important}
 .tfin{color:#a45aa5!important}
+
+.agrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 2px 4px}
+.ak{display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center;border:1.5px solid #e2c7e0;background:linear-gradient(160deg,#fff6f4,#f4e8f7);color:var(--deep);border-radius:18px;padding:14px 8px;font-size:16px;box-shadow:0 8px 16px -14px #8f6bc4}
+.ak b{font-weight:700}.ak em{font-style:normal;font-size:12.5px;color:#8b6aa4}
+.adr{text-align:center}.ahd{display:flex;justify-content:space-between;align-items:center;margin:2px 0 8px}.ahd b{font-size:18px;color:var(--deep)}
+.apb{height:7px;border-radius:9px;background:#efdcea;overflow:hidden;direction:rtl}.apb i{display:block;height:100%;background:linear-gradient(90deg,#e58ea4,#9a7ad0);border-radius:9px;transition:width .3s}
+.aps{margin:6px 0 2px;font-size:13px;color:var(--ink2)}.ano{margin:4px 0;font-size:14px;color:#8b6aa4}
+.atx{margin:6px 2px 8px;padding:16px 14px;border-radius:20px;background:linear-gradient(180deg,#fffaf6,#f9ecf3);border:1.5px solid #ecd0df;font-size:22px;line-height:2.25;color:var(--deep);text-align:center;box-shadow:inset 0 0 0 4px #fff6f2}
+.abtn{display:flex;flex-direction:column;align-items:center;justify-content:center;width:150px;height:150px;border-radius:50%;margin:14px auto 8px;border:none;color:#fff;background:radial-gradient(circle at 50% 28%,#e79bb0 0%,#c0709f 55%,#8f6bc4 100%);box-shadow:0 14px 26px -10px #8f6bc4aa,0 0 0 8px #f6e4ee,inset 0 0 0 4px #ffffff35;touch-action:manipulation;-webkit-tap-highlight-color:transparent;padding:0}
+.abtn b{font-size:36px;line-height:1.1}.abtn span{font-size:14px;opacity:.9}.abtn.pop{animation:tpop .22s ease-out}
+.anv{display:flex;justify-content:space-between;gap:10px;margin:10px 4px 2px}.anv .trs[disabled]{opacity:.4}
+.afin{padding:30px 10px;color:#a45aa5;font-size:22px}.afin p{margin:4px}.afin .asm{font-size:16px;color:var(--ink2)}
