@@ -170,3 +170,6 @@ textarea{resize:none;min-height:100px}
 .b2:active{background:#7a355218}
 
 .ti img.timg{display:block!important;height:64px!important;width:auto!important;max-width:none!important;margin:0 auto}
+.lis select{width:100%;background:#fdf1ec;border:1px solid var(--line);border-radius:16px;padding:10px 12px;font:inherit;color:var(--deep);margin:4px 0 8px}
+.lis .lb{display:block;font-size:14px;color:var(--ink2)}.lis .lrow{display:flex;gap:10px}.lis .lrow .lb{flex:1}.lis .lrow .lb.sm{flex:0 0 90px}
+.lis .ay{font-size:23px;text-align:center;min-height:30px;margin:6px 0}

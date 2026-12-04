@@ -63,6 +63,22 @@ function hms(ms){var s=Math.max(0,Math.floor(ms/1000));return pad(Math.floor(s/3
 function dayIdx(c){return Math.floor(Date.UTC(c.y,c.m-1,c.d)/864e5)}
 st.gr=st.gr||[];st.kh=st.kh||[];
 var sel='',gtab='gr',vofs=0,nextAt=0,speaking=false;
+var SN=["الفاتحة", "البقرة", "آل عمران", "النساء", "المائدة", "الأنعام", "الأعراف", "الأنفال", "التوبة", "يونس", "هود", "يوسف", "الرعد", "إبراهيم", "الحجر", "النحل", "الإسراء", "الكهف", "مريم", "طه", "الأنبياء", "الحج", "المؤمنون", "النور", "الفرقان", "الشعراء", "النمل", "القصص", "العنكبوت", "الروم", "لقمان", "السجدة", "الأحزاب", "سبأ", "فاطر", "يس", "الصافات", "ص", "الزمر", "غافر", "فصلت", "الشورى", "الزخرف", "الدخان", "الجاثية", "الأحقاف", "محمد", "الفتح", "الحجرات", "ق", "الذاريات", "الطور", "النجم", "القمر", "الرحمن", "الواقعة", "الحديد", "المجادلة", "الحشر", "الممتحنة", "الصف", "الجمعة", "المنافقون", "التغابن", "الطلاق", "التحريم", "الملك", "القلم", "الحاقة", "المعارج", "نوح", "الجن", "المزمل", "المدثر", "القيامة", "الإنسان", "المرسلات", "النبأ", "النازعات", "عبس", "التكوير", "الانفطار", "المطففين", "الانشقاق", "البروج", "الطارق", "الأعلى", "الغاشية", "الفجر", "البلد", "الشمس", "الليل", "الضحى", "الشرح", "التين", "العلق", "القدر", "البينة", "الزلزلة", "العاديات", "القارعة", "التكاثر", "العصر", "الهمزة", "الفيل", "قريش", "الماعون", "الكوثر", "الكافرون", "النصر", "المسد", "الإخلاص", "الفلق", "الناس"],AC=[7, 286, 200, 176, 120, 165, 206, 75, 129, 109, 123, 111, 43, 52, 99, 128, 111, 110, 98, 135, 112, 78, 118, 64, 77, 227, 93, 88, 69, 60, 34, 30, 73, 54, 45, 83, 182, 88, 75, 85, 54, 53, 89, 59, 37, 35, 38, 29, 18, 45, 60, 49, 62, 55, 78, 96, 29, 22, 24, 13, 14, 11, 11, 18, 12, 12, 30, 52, 52, 44, 28, 28, 20, 56, 40, 31, 50, 40, 46, 42, 29, 19, 36, 25, 22, 17, 19, 26, 30, 20, 15, 21, 11, 8, 8, 19, 5, 8, 8, 11, 11, 8, 3, 9, 5, 4, 7, 3, 6, 3, 5, 4, 5, 6];
+var RC=[['Alafasy_128kbps','مشاري راشد العفاسي'],['Minshawy_Murattal_128kbps','محمد صديق المنشاوي'],['Husary_128kbps','محمود خليل الحصري'],['Abdul_Basit_Murattal_192kbps','عبد الباسط عبد الصمد']];
+if(!st.q||!st.q.s)st.q={s:2,a:57,r:RC[0][0]};
+if(!RC.some(function(x){return x[0]===st.q.r}))st.q.r=RC[0][0];
+var au=new Audio(),playing=false,aerr='',TXT={};au.preload='none';
+function p3(n){return ('00'+n).slice(-3)}
+function aurl(){return 'https://everyayah.com/data/'+st.q.r+'/'+p3(st.q.s)+p3(st.q.a)+'.mp3'}
+function qpos(){st.pos=SN[st.q.s-1]+'، آية '+st.q.a;persist()}
+function ldtxt(n){if(TXT[n]||TXT['l'+n])return;TXT['l'+n]=1;fetch('https://api.alquran.cloud/v1/surah/'+n+'/quran-uthmani').then(function(r){return r.json()}).then(function(j){TXT[n]=j.data.ayahs.map(function(x){return x.text});render()}).catch(function(){TXT['l'+n]=0})}
+function atxt(){var a=TXT[st.q.s];if(!a)return '';var t=a[st.q.a-1]||'';if(st.q.a===1&&st.q.s!==1&&t.indexOf('بِسْمِ')===0)t=t.split(' ').slice(4).join(' ');return t}
+function aplay(){aerr='';au.src=aurl();playing=true;var pr=au.play();if(pr&&pr.catch)pr.catch(function(){playing=false;aerr='ما قدرتش أشغل الصوت، اتأكدي إن النت شغال.';render()});qpos();render()}
+function astop(){playing=false;au.pause();render()}
+function astep(d){var q=st.q;if(d>0){if(q.a<AC[q.s-1])q.a++;else if(q.s<114){q.s++;q.a=1}else{return false}}else{if(q.a>1)q.a--;else if(q.s>1){q.s--;q.a=AC[q.s-1]}else return false}return true}
+au.onended=function(){if(playing&&astep(1))aplay();else{playing=false;render()}};
+au.onerror=function(){if(playing){playing=false;aerr='ما قدرتش أشغل الصوت، اتأكدي إن النت شغال.';render()}};
+
 var COMFORT=['مهما كان الحمل ثقيل، إنتِ أقوى مما تتخيلي','خدي نفس عميق، ده يوم وهيعدي','ربنا مش هيسيبك أبداً','اللي ليكي هيوصلك، حتى لو اتأخر','إنتِ بتعملي أحسن ما عندك، وده كفاية'];
 var DAILY=['كُلُّ شيءٍ سيكونُ بخير، فَثِقي بالله دائماً ..','اللهم اجعل لي في كل يوم نوراً وراحة بال ..','وما توفيقي إلا بالله، عليه توكلت ..','يا رب لك الحمد حتى ترضى ..'];
 function hijri(now){try{return new Intl.DateTimeFormat('ar-EG-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'long',year:'numeric',timeZone:'Africa/Cairo'}).format(now)}catch(e){return ''}}
@@ -109,7 +125,9 @@ function render(){
   h+='<div class="corner q">'+A.im('qcorner')+'</div><header class="pg"><h2 class="pill2">رسائل من القرآن '+ic('heart',18)+'</h2></header>';
   h+='<div class="card quran"><p class="qa">قال تعالى:</p><p class="mv">﴿ '+V[0]+' ﴾</p><p class="cap">('+V[1]+')</p></div><div class="card"><p class="ms">'+V[2]+' '+ic('heart',14)+'</p></div>';
   h+='<div class="card wd"><h3>وردي</h3><p>وقفتي عند '+esc(st.pos||'البداية')+'.</p><input type="text" id="pos" value="'+esc(st.pos)+'" aria-label="وقفتي عند"><div style="margin-top:12px"><button class="'+(st.wird?'':'p')+'" data-wird="1">'+(st.wird?'قريت الورد النهاردة (تم)':'قريت ورد النهاردة')+'</button></div></div>';
-  h+='<div class="fld">'+A.im('field')+'</div><div class="player"><button class="rb2" data-vn="-1" aria-label="السابق">'+ic('prev',22)+'</button><button class="rb3" data-speak="1" aria-label="استمع">'+ic(speaking?'pause':'play',30)+'</button><button class="rb2" data-vn="1" aria-label="التالي">'+ic('next',22)+'</button></div>';
+  ldtxt(st.q.s);
+  h+='<div class="card lis"><h3>استمعي للقرآن</h3><label class="lb">القارئ<select data-qr="1">'+RC.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===st.q.r?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select></label><div class="lrow"><label class="lb">السورة<select data-qs="1">'+SN.map(function(n,i){return '<option value="'+(i+1)+'"'+(i+1===st.q.s?' selected':'')+'>'+(i+1)+'. '+n+'</option>'}).join('')+'</select></label><label class="lb sm">الآية<select data-qa="1">'+Array.apply(null,Array(AC[st.q.s-1])).map(function(_,i){return '<option value="'+(i+1)+'"'+(i+1===st.q.a?' selected':'')+'>'+(i+1)+'</option>'}).join('')+'</select></label></div><p class="mv ay">'+(atxt()?'﴿ '+atxt()+' ﴾':'')+'</p><p class="cap">'+SN[st.q.s-1]+'، آية '+st.q.a+(aerr?' . '+aerr:'')+'</p></div>';
+  h+='<div class="fld">'+A.im('field')+'</div><div class="player"><button class="rb2" data-an="-1" aria-label="السابق">'+ic('prev',22)+'</button><button class="rb3" data-play="1" aria-label="استمع">'+ic(playing?'pause':'play',30)+'</button><button class="rb2" data-an="1" aria-label="التالي">'+ic('next',22)+'</button></div>';
  }else if(tab==='study'){
   var tl=LESSONS.filter(function(l){return l.d===wday(c)})[0];
   h+='<div class="dl"><div class="bkst">'+A.im('books')+'</div><div class="spr">'+A.im('sprig')+'</div></div>'+top('جدول مذاكرتي','cap')+'<p class="dpill">'+WD[wday(c)]+'، '+c.d+' '+MON[c.m-1]+'</p><div class="card chk">';
@@ -143,7 +161,7 @@ function render(){
  if(act){var el=document.getElementById(act);if(el){el.focus();if(val!==null)el.value=val}}
  if(nag&&'Notification' in window&&Notification.permission==='granted'&&!notified[waiting.p]){notified[waiting.p]=1;try{new Notification('لسه مصلتش '+waiting.l+' يا چنچون',{icon:'icons/icon-192.png'})}catch(e){}}
 }
-document.addEventListener('click',function(e){var t=e.target.closest('[data-start],[data-go],[data-az],[data-done],[data-snooze],[data-subj],[data-len],[data-run],[data-reset],[data-wird],[data-add],[data-rm],[data-note],[data-pc],[data-undo],[data-gt],[data-vn],[data-speak],[data-msgok]');if(!t)return;
+document.addEventListener('click',function(e){var t=e.target.closest('[data-start],[data-go],[data-az],[data-done],[data-snooze],[data-subj],[data-len],[data-run],[data-reset],[data-wird],[data-add],[data-rm],[data-note],[data-pc],[data-undo],[data-gt],[data-an],[data-play],[data-msgok]');if(!t)return;
  var d=t.dataset;
  if(d.start){st.started=true;persist();render()}
  else if(d.go){tab=d.go;sel='';window.scrollTo(0,0);render()}
@@ -158,9 +176,9 @@ document.addEventListener('click',function(e){var t=e.target.closest('[data-star
  else if(d.reset){running=false;left=len*60;fin='';render()}
  else if(d.wird){st.wird=!st.wird;persist();render()}
  else if(d.gt){gtab=d.gt;render()}
- else if(d.vn){vofs+=+d.vn;render()}
+ else if(d.an){if(astep(+d.an)){qpos();if(playing)aplay();else render()}}
+ else if(d.play){if(playing)astop();else aplay()}
  else if(d.msgok){st.msgDay=st.date;persist();render()}
- else if(d.speak){try{var sy=window.speechSynthesis;if(speaking){sy.cancel();speaking=false}else{var q=VERSES[(((dayIdx(cairo(new Date()))+vofs)%VERSES.length)+VERSES.length)%VERSES.length],u=new SpeechSynthesisUtterance(q[0]);u.lang='ar';u.onend=function(){speaking=false;render()};speaking=true;sy.speak(u)}}catch(x){speaking=false}render()}
  else if(d.add){var i=document.getElementById('nt'),v=i.value.trim();if(v){st.todos.push({t:v,d:false});persist();render()}}
  else if(d.rm){st.todos.splice(+d.rm,1);persist();render()}
  else if(d.note){var n=document.getElementById('note'),v2=n.value.trim();if(v2){var c=cairo(new Date()),lst=gtab==='kh'?st.kh:st.notes;lst.push({d:c.d+' '+MON[c.m-1],t:v2});persist();render()}}
@@ -170,6 +188,9 @@ document.addEventListener('change',function(e){var t=e.target;
  else if(t.dataset.tg){st.todos[+t.dataset.tg].d=t.checked;persist();render()}
  else if(t.dataset.sub){st.subs[t.dataset.sub]=t.checked;persist();render()}
  else if(t.id==='pos'){st.pos=t.value;persist()}
+ else if(t.dataset.qr){st.q.r=t.value;persist();if(playing)aplay();else render()}
+ else if(t.dataset.qs){st.q.s=+t.value;st.q.a=1;qpos();if(playing)aplay();else render()}
+ else if(t.dataset.qa){st.q.a=+t.value;qpos();if(playing)aplay();else render()}
 });
 document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.id==='nt'){var v=e.target.value.trim();if(v){st.todos.push({t:v,d:false});persist();render()}}});
 setInterval(function(){
@@ -177,7 +198,7 @@ setInterval(function(){
  if(running){left=Math.max(0,left-1);var el=document.getElementById('clk');if(el)el.textContent=pad(Math.floor(left/60))+':'+pad(left%60);
   if(left===0){running=false;st.rounds[subj]=(st.rounds[subj]||0)+1;persist();fin='خلصت جلسة '+subj+' ارتاحي شوية.';left=len*60;render()}}
 },1000);
-setInterval(function(){var a=document.activeElement;if(a&&(a.tagName==='INPUT'&&a.type==='text'||a.tagName==='TEXTAREA'))return;render()},30000);
+setInterval(function(){var a=document.activeElement;if(a&&(a.tagName==='INPUT'&&a.type==='text'||a.tagName==='TEXTAREA'||a.tagName==='SELECT'))return;render()},30000);
 render();
 if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){})});
 })();
