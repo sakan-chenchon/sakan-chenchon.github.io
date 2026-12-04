@@ -163,7 +163,7 @@ function render(){
  if(act){var el=document.getElementById(act);if(el){el.focus();if(val!==null)el.value=val}}
  if(nag&&'Notification' in window&&Notification.permission==='granted'&&!notified[waiting.p]){notified[waiting.p]=1;try{new Notification('لسه مصلتش '+waiting.l+' يا چنچون',{icon:'icons/icon-192.png'})}catch(e){}}
 }
-var VAPID_PUB='BBVpR3cCcCuR8NFrj9pcWUeaGIGN0vl1lPsAHmN1rN1d98mtL98DBUUrZkXtqXOfr-61AelJ_amsfEOEek7c89M',pushCode='',pushMsg='';
+var pushShow=false;var VAPID_PUB='BBVpR3cCcCuR8NFrj9pcWUeaGIGN0vl1lPsAHmN1rN1d98mtL98DBUUrZkXtqXOfr-61AelJ_amsfEOEek7c89M',pushCode='',pushMsg='';
 function pushOK(){return 'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window}
 function b2u(b){var p='='.repeat((4-b.length%4)%4),r=atob((b+p).replace(/-/g,'+').replace(/_/g,'/')),o=new Uint8Array(r.length);for(var i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o}
 function pcode(sub){return btoa(JSON.stringify(sub.toJSON()))}
@@ -171,7 +171,9 @@ function pushCard(){
  var h='<div class="card pushc"><h3>الإشعارات '+ic('heart',15)+'</h3>';
  if(!pushOK()){h+='<p class="mh">'+(/iPhone|iPad|iPod/.test(navigator.userAgent)?'على الآيفون الإشعارات بتشتغل بس بعد ما تضيفي التطبيق للشاشة الرئيسية (iOS 16.4 أو أحدث).':'المتصفح ده مش بيدعم الإشعارات. جربي كروم على الأندرويد.')+'</p></div>';return h}
  if(Notification.permission==='denied'&&!pushCode){h+='<p class="mh">الإشعارات مقفولة من إعدادات المتصفح. افتحي إعدادات الموقع وفعليها وبعدين جربي تاني.</p></div>';return h}
- if(pushCode){h+='<p class="mh">الإشعارات شغالة على الجهاز ده. ابعتي الكود ده لنوح على واتساب مرة واحدة بس.</p><textarea id="pcode" rows="3" readonly>'+esc(pushCode)+'</textarea><button class="addb" data-pcopy="1">نسخ '+ic('heart',16)+'</button>'}
+ if(pushCode){h+='<p class="pon">الإشعارات مفعّلة ✅</p>';
+  if(pushShow)h+='<p class="mh">ابعتي الكود ده لنوح على واتساب.</p><textarea id="pcode" rows="3" readonly>'+esc(pushCode)+'</textarea><button class="addb" data-pcopy="1">نسخ '+ic('heart',16)+'</button>';
+  else h+='<button class="plink" data-pshow="1">لو الإشعارات وقفت اضغطي هنا</button>'}
  else{h+='<p class="mh">تنبيهات الأذان ووردك توصلك حتى لو التطبيق مقفول.</p><button class="addb" data-push="1">فعّلي الإشعارات '+ic('heart',16)+'</button>'}
  if(pushMsg)h+='<p class="mh">'+esc(pushMsg)+'</p>';
  return h+'</div>'}
@@ -184,11 +186,12 @@ function pushGo(){
 function pushCopy(){var el=document.getElementById('pcode');if(!el)return;var ok=function(){pushMsg='تم النسخ';render()};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(pushCode).then(ok,function(){el.select();document.execCommand('copy');ok()});else{el.select();document.execCommand('copy');ok()}}
 if(pushOK()&&Notification.permission==='granted')navigator.serviceWorker.ready.then(function(r){return r.pushManager.getSubscription()}).then(function(s){if(s){pushCode=pcode(s);if(typeof tab!=='undefined'&&tab==='calm')render()}}).catch(function(){});
-document.addEventListener('click',function(e){var t=e.target.closest('[data-start],[data-go],[data-az],[data-done],[data-snooze],[data-subj],[data-len],[data-run],[data-reset],[data-wird],[data-add],[data-rm],[data-note],[data-pc],[data-undo],[data-gt],[data-an],[data-play],[data-msgok],[data-push],[data-pcopy]');if(!t)return;
+document.addEventListener('click',function(e){var t=e.target.closest('[data-start],[data-go],[data-az],[data-done],[data-snooze],[data-subj],[data-len],[data-run],[data-reset],[data-wird],[data-add],[data-rm],[data-note],[data-pc],[data-undo],[data-gt],[data-an],[data-play],[data-msgok],[data-push],[data-pcopy],[data-pshow]');if(!t)return;
  var d=t.dataset;
  if(d.start){st.started=true;persist();render()}
  else if(d.push)pushGo()
  else if(d.pcopy)pushCopy()
+ else if(d.pshow){pushShow=true;render()}
  else if(d.go){tab=d.go;sel='';window.scrollTo(0,0);render()}
  else if(d.az){showAz=!showAz;render()}
  else if(d.pc){sel=sel===d.pc?'':d.pc;render()}
