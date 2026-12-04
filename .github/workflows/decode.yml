@@ -1,0 +1,27 @@
+name: decode
+on:
+  push:
+    paths: ['go.txt']
+permissions:
+  contents: write
+jobs:
+  decode:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: decode
+        run: |
+          for b in bundle-*.txt; do
+            while read -r p d; do
+              [ -z "$p" ] && continue
+              mkdir -p "$(dirname "$p")"
+              echo "$d" | base64 -d >> "$p"
+            done < "$b"
+            rm "$b"
+          done
+          rm go.txt
+          git config user.name sakan
+          git config user.email sakan@users.noreply.github.com
+          git add -A
+          git commit -m "Add app assets"
+          git push
