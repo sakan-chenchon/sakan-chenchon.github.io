@@ -39,6 +39,7 @@ function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 
 var st=load('sakan.state.v1',{date:'',started:false,done:{},rounds:{},wird:false,pos:'البقرة، آية 57',todos:null,subs:{},notes:[]});
+st.started=false;
 var tab='home',showAz=false,photo=null,snooze=0,subj='إنجليزي',len=25,left=25*60,running=false,tick=null,fin='',notified={},lastKey='';
 function persist(){save('sakan.state.v1',st)}
 var DEF=['الصلاة في وقتها','مذاكرة ساعتين','شرب الماء','قراءة كتاب','الاهتمام بنفسي'];

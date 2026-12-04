@@ -173,14 +173,3 @@ textarea{resize:none;min-height:100px}
 .lis select{width:100%;background:#fdf1ec;border:1px solid var(--line);border-radius:16px;padding:10px 12px;font:inherit;color:var(--deep);margin:4px 0 8px}
 .lis .lb{display:block;font-size:14px;color:var(--ink2)}.lis .lrow{display:flex;gap:10px}.lis .lrow .lb{flex:1}.lis .lrow .lb.sm{flex:0 0 90px}
 .lis .ay{font-size:23px;text-align:center;min-height:30px;margin:6px 0}
-/* home: artwork background */
-body.bg-home{background:linear-gradient(180deg,#f9e4dc66 0%,#f9e4dc00 22%,#f2cfcb00 70%,#f2cfcb55 100%),url(img/splash2.webp) center top/cover no-repeat fixed,#f2cfcb}
-body.bg-home::after{content:"";position:fixed;left:0;right:0;bottom:0;height:17vh;background:linear-gradient(180deg,#f2cfcb00,#f2cfcbee 62%);pointer-events:none;z-index:0}
-body.bg-home .nav{z-index:3}
-body.bg-home .corner{display:none}
-body.bg-home .card{background:#fbebe5d9;-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
-body.bg-home .card.nag{background:#fff0e1e6}
-body.bg-home .frm{background:linear-gradient(180deg,#fdeee9e0,#f5d8d2d6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-body.bg-home .top h1,body.bg-home .top p{text-shadow:0 1px 8px #fdeee9,0 0 14px #fdeee9}
-body.bg-home .honest{background:#fbebe5cc;border-radius:18px;padding:10px 12px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-body.bg-home .honest{color:#7d4f5c}
