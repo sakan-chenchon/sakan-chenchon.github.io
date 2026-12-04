@@ -72,7 +72,7 @@ function render(){
  var S=compute(),c=S.c,h='',now=new Date();nextAt=S.next.at.getTime();
  document.body.className='bg-'+(!st.started?'splash':tab);
  if(!st.started){
-  h+='<div class="splash"><div class="archw"><img class="sbg" src="img/splash.webp" alt=""><h1 class="logo">سَكَن</h1><p class="sub">رفيق يومك إلى الطمأنينة '+ic('heart',14)+'</p></div><button class="cta" data-start="1">لنبدأ '+ic('heart',16)+'</button></div>';
+  h+='<div class="sp2"><div class="st2"><img class="bg2" src="img/splash2.webp" alt=""><h1 class="t2">سَكَن</h1><p class="g2">رفيق يومك إلى الطمأنينة '+ic('heart',14)+'</p><button class="b2" data-start="1">لنبدأ '+ic('heart',16)+'</button></div></div>';
   document.getElementById('app').innerHTML=h;return}
  var V=VERSES[(((dayIdx(c)+vofs)%VERSES.length)+VERSES.length)%VERSES.length];
  var waiting=null;for(var i=S.passed.length-1;i>=0;i--){if(!st.done[S.passed[i].p]){waiting=S.passed[i];break}}
