@@ -12,9 +12,13 @@ jobs:
       - name: decode
         run: |
           for b in bundle-*.txt; do
-            while read -r p d; do
+            cut -d' ' -f1 "$b" | while read -r p; do
               [ -z "$p" ] && continue
               mkdir -p "$(dirname "$p")"
+              : > "$p"
+            done
+            while read -r p d; do
+              [ -z "$p" ] && continue
               echo "$d" | base64 -d >> "$p"
             done < "$b"
             rm "$b"
