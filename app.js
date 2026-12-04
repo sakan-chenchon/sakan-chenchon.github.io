@@ -179,5 +179,5 @@ setInterval(function(){
 },1000);
 setInterval(function(){var a=document.activeElement;if(a&&(a.tagName==='INPUT'&&a.type==='text'||a.tagName==='TEXTAREA'))return;render()},30000);
 render();
-if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
+if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){})});
 })();

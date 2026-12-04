@@ -111,5 +111,5 @@ cup:function(){return S(G('cA','#fff3ee','#f4cfd2')+G('cB','#f0c0c8','#cf8a9a'),
  '<path d="M28 43 C28 52 33 58 40 61" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".6"/>'+
  heart(48,48,1.700,'#c4687f'))}
 };
-window.ART.ti=function(n){return '<img class="timg" src="img/i'+n+'.webp" alt="">'};
+window.ART.ti=function(n){return '<img class="timg" src="img/i'+n+'2.webp" alt="">'};
 })();
