@@ -153,7 +153,7 @@ function render(){
   if(gtab==='cm')h+='</div>';
  }
  if(tab==='calm')h+=pushCard();
- h+='<div class="honest"><small>التطبيق بيشتغل ويتحفظ على موبايلك بس. التنبيهات بتشتغل والتطبيق مفتوح.</small></div>';
+ h+='<div class="honest"><small>بياناتك بتتحفظ على موبايلك بس. ولما تفعلي الإشعارات هتوصلك حتى لو التطبيق مقفول.</small></div>';
  var N=[['study','مذاكرتي','book'],['tasks','مهامي','star'],['home','','home'],['pray','الصلاة','mosque'],['calm','سكينتي','cup']];
  h+='<nav class="nav">'+N.map(function(n){var on=tab===n[0]||(tab==='wird'&&n[0]==='home');return '<button data-go="'+n[0]+'" class="'+(n[0]==='home'?'hm ':'')+(on?'on':'')+'">'+ic(n[2],n[0]==='home'?30:24)+'<span>'+n[1]+'</span></button>'}).join('')+'</nav>';
  if(showMsg){var M=DAILY[((dayIdx(c)%DAILY.length)+DAILY.length)%DAILY.length];
