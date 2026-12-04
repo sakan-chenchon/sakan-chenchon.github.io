@@ -316,6 +316,9 @@ setInterval(function(){
   if(left===0){running=false;st.rounds[subj]=(st.rounds[subj]||0)+1;persist();fin='خلصت جلسة '+subj+' ارتاحي شوية.';left=len*60;render()}}
 },1000);
 setInterval(function(){var a=document.activeElement;if(a&&(a.tagName==='INPUT'&&a.type==='text'||a.tagName==='TEXTAREA'||a.tagName==='SELECT'))return;render()},30000);
+function adhLink(u){var m=/[?&]adh=(sb|ms|sl|ap)/.exec(u||'');if(m){tab='calm';gtab='sb';adhSet=m[1];return true}return false}
+adhLink(location.search);
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.go&&adhLink(e.data.go)){window.scrollTo(0,0);render()}});
 render();
 if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){})});
 })();
