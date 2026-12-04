@@ -9,7 +9,7 @@ body{font-family:Tj,system-ui,sans-serif;color:var(--deep);min-height:100vh;back
 body.bg-splash,body.bg-home,body.bg-study,body.bg-tasks,body.bg-calm{background:linear-gradient(180deg,#f9e4dc 0%,#f2cfcb 60%,#ecc4c6 100%) fixed}
 body.bg-pray{background:linear-gradient(180deg,#d8c3d6 0%,#ebcdd6 28%,#f3d6d2 60%,#efc9c9 100%) fixed}
 body.bg-wird{background:linear-gradient(180deg,#d9c6d8 0%,#ecd0d8 35%,#efd3d0 70%,#e9c3c4 100%) fixed}
-main{max-width:440px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px 120px;min-height:100vh;position:relative;overflow-x:hidden}
+main{max-width:440px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px calc(150px + env(safe-area-inset-bottom));min-height:100vh;position:relative;overflow-x:hidden}
 button,input,textarea{font:inherit;color:inherit}
 button{border:1px solid var(--line);background:#fff3ee;border-radius:999px;padding:9px 16px;cursor:pointer}
 button.p,.pick.p{background:var(--rose);color:#fff;border-color:var(--rose)}
@@ -154,3 +154,6 @@ textarea{resize:none;min-height:100px}
 .mh2{top:-30px;width:60px;height:60px;margin-left:-30px}
 .mc button{align-self:center;padding:10px 38px}
 .mx{mix-blend-mode:normal}
+
+.ti,.ti.bw,.ti.cu{height:64px;width:auto;margin:0 auto;display:grid;place-items:center}.tsv{width:84px;height:70px;display:block;overflow:visible}.ti img{display:none}
+.tile .frm{padding-top:12px}.honest{padding-bottom:12px}
