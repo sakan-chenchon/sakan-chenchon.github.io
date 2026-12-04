@@ -166,13 +166,15 @@ function render(){
 var jarMood='',jarMsg='';
 var JMOODS=[['sad','حزينة'],['tired','تعبانة'],['scared','خايفة'],['happy','مبسوطة'],['lost','مش عارفة']];
 function jarDraw(){
- if(typeof JAR==='undefined')return;
- var seen=st.jarSeen||(st.jarSeen=[]),all=[];
- JAR.forEach(function(x,i){if(!jarMood||x.m===jarMood)all.push(i)});
- var c=all.filter(function(i){return seen.indexOf(i)<0});
- if(!c.length){st.jarSeen=seen=seen.filter(function(i){return all.indexOf(i)<0});c=all}
- var pick=c[Math.floor(Math.random()*c.length)];
- seen.push(pick);persist();jarMsg=JAR[pick].t}
+ if(typeof JAR==='undefined'||typeof jarGen==='undefined')return;
+ var seen=st.jarSeen||(st.jarSeen=[]),gs=st.jarGen||(st.jarGen=[]);
+ var m=jarMood||JMOODS[Math.floor(Math.random()*JMOODS.length)][0];
+ var c=[];JAR.forEach(function(x,i){if(x.m===m&&seen.indexOf(i)<0)c.push(i)});
+ if(!c.length){st.jarSeen=seen=seen.filter(function(i){return JAR[i].m!==m});JAR.forEach(function(x,i){if(x.m===m)c.push(i)})}
+ var t;
+ if(Math.random()<.35){var p=c[Math.floor(Math.random()*c.length)];seen.push(p);t=JAR[p].t}
+ else{t=jarGen(m,function(x){return gs.indexOf(x)>=0});gs.push(t);if(gs.length>400)gs.shift()}
+ persist();jarMsg=t}
 function jarSvg(){return '<svg class="jarsvg" viewBox="0 0 120 130" aria-hidden="true"><g><rect x="18" y="14" width="84" height="16" rx="7" fill="#c98a98"/><rect x="24" y="8" width="72" height="10" rx="5" fill="#b8737f"/><path d="M26 30h68v8c10 6 14 16 14 30v34c0 16-10 26-24 26H36c-14 0-24-10-24-26V68c0-14 4-24 14-30z" fill="#fdeee9" fill-opacity=".75" stroke="#d9a5ad" stroke-width="3"/><g fill="#f2b6c0" stroke="#e29aa8" stroke-width="1.5"><rect x="30" y="86" width="24" height="16" rx="3" transform="rotate(-14 42 94)"/><rect x="58" y="80" width="26" height="16" rx="3" transform="rotate(10 71 88)"/><rect x="40" y="62" width="26" height="16" rx="3" transform="rotate(-6 53 70)"/><rect x="66" y="58" width="22" height="15" rx="3" transform="rotate(16 77 65)"/></g><path d="M60 110c-9-7-14-12-14-17 0-5 4-8 8-8 3 0 5 2 6 4 1-2 3-4 6-4 4 0 8 3 8 8 0 5-5 10-14 17z" fill="#b8737f"/></g></svg>'}
 function jarView(){
  var h='<div class="jar">'+jarSvg()+'<p class="mh">اختاري مزاجك، واسحبي ورقة من البرطمان</p><div class="jchips">';
