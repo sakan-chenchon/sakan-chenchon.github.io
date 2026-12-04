@@ -1,4 +1,4 @@
-const C='sakan-v3';
+const C='sakan-v4';
 const A=['./img/books.webp', './img/cup.webp', './img/field.webp', './img/hcorner.webp', './img/hsprig.webp', './img/ibook.webp', './img/ibow.webp', './img/icup.webp', './img/imosque.webp', './img/lantern.webp', './img/mosque.webp', './img/msg.webp', './img/pflower.webp', './img/qcorner.webp', './img/splash.webp', './img/sprig.webp', './img/tsprig.webp', './img/tsprig2.webp'].concat(['./art.js','./fonts/Amiri.ttf','./fonts/ArefRuqaa-Bold.ttf','./fonts/Tajawal-Medium.ttf','./fonts/Tajawal-Bold.ttf','./','./index.html','./app.js','./style.css','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/icon-180.png']);
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(A)));self.skipWaiting();});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim();});
