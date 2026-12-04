@@ -168,3 +168,5 @@ textarea{resize:none;min-height:100px}
 .b2{position:absolute;left:16.800%;width:66.400%;top:91.800%;height:6.600%;border:none;border-radius:999px;background:transparent;font-family:Tj,sans-serif;font-weight:500;font-size:6cqw;color:#6f3045;display:flex;align-items:center;justify-content:center;gap:.4em;-webkit-tap-highlight-color:transparent}
 .b2 .ic{width:.8em;height:.8em;color:#7a3552}
 .b2:active{background:#7a355218}
+
+.ti img.timg{display:block!important;height:64px!important;width:auto!important;max-width:none!important;margin:0 auto}
