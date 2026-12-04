@@ -175,3 +175,9 @@ textarea{resize:none;min-height:100px}
 .lis .ay{font-size:23px;text-align:center;min-height:30px;margin:6px 0}
 
 .pon{text-align:center;font-size:18px;font-weight:700;margin:6px 0 2px;color:var(--deep)}.plink{display:block;margin:6px auto 2px;background:none;border:none;color:var(--ink2);font-size:13px;text-decoration:underline;padding:6px}
+
+.jar{text-align:center;padding:4px 0 2px}.jarsvg{width:118px;height:128px;display:block;margin:2px auto 0;filter:drop-shadow(0 8px 10px #c98a9833)}
+.jchips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0 4px}.jc{border:1.5px solid #e6b8bd;background:#fff3ef;color:var(--deep);border-radius:999px;padding:7px 14px;font-size:15px}.jc.on{background:var(--rose);color:#fff;border-color:var(--rose)}
+.slip{position:relative;margin:14px 6px 2px;padding:22px 18px 16px;background:linear-gradient(180deg,#fffaf6,#fbe9e3);border:1.5px solid #ecc7c5;border-radius:6px 6px 22px 22px;box-shadow:0 10px 22px -14px #a05a68,inset 0 0 0 4px #fff6f2;animation:slipin .55s ease-out;transform-origin:50% 100%}
+.slip p{margin:0;font-size:20px;line-height:1.9;color:var(--deep)}.slip .sh{display:block;margin-top:8px;color:var(--rose)}
+@keyframes slipin{0%{opacity:0;transform:translateY(40px) scale(.85) rotate(-3deg)}100%{opacity:1;transform:none}}

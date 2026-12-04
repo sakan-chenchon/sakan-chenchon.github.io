@@ -143,8 +143,8 @@ function render(){
   h+='<div class="lside t">'+A.im('tsprig')+'</div>'+top('مهامي اليومية','','<span class="tk">'+ic('check',22)+'</span>')+'<div class="card chk">'+st.todos.map(function(t,i){return '<div class="todo'+(t.d?' done':'')+'"><label class="ckl"><span class="ck'+(t.d?' on':'')+'">'+(t.d?ic('check',18):'')+'</span><input type="checkbox" data-tg="'+i+'"'+(t.d?' checked':'')+'><span class="tx">'+esc(t.t)+'</span></label><button class="x g" data-rm="'+i+'" aria-label="مسح">✕</button></div>'}).join('')+'</div><div class="acts addr"><input type="text" id="nt" placeholder="مهمة جديدة"><button class="p" data-add="1">'+ic('plus',18)+' ضيفي</button></div>';
   h+='<div class="card cheer"><div class="bsm">'+A.im('tsprig2')+'</div><p>'+(tdone===st.todos.length&&tdone>0?'خلصتي كل مهامك النهاردة! فخورة بيكي':'أنتِ تبذلين مجهوداً رائعاً، واستحقي كل الخير')+' '+ic('heart',14)+'</p></div>';
  }else if(tab==='calm'){
-  h+=top('سَكينتي','leaf')+'<div class="card cal"><div class="tabs">'+[['gr','دفتر الامتنان'],['kh','خواطري'],['cm','رسائل طمأنينة']].map(function(t){return '<button data-gt="'+t[0]+'" class="'+(gtab===t[0]?'on':'')+'">'+t[1]+'</button>'}).join('')+'</div>';
-  if(gtab==='cm'){h+=COMFORT.map(function(m){return '<div class="cm">'+m+' '+ic('heart',13)+'</div>'}).join('')}
+  h+=top('سَكينتي','leaf')+'<div class="card cal"><div class="tabs">'+[['gr','دفتر الامتنان'],['kh','خواطري'],['cm','برطمان الطمأنينة']].map(function(t){return '<button data-gt="'+t[0]+'" class="'+(gtab===t[0]?'on':'')+'">'+t[1]+'</button>'}).join('')+'</div>';
+  if(gtab==='cm'){h+=jarView()}
   else{var lst=gtab==='gr'?st.notes:st.kh;
    h+='<div class="cupart">'+A.im('cup')+'</div><p class="mh">'+(gtab==='gr'?'ما الذي تشعرين بالامتنان له اليوم؟':'ما الذي يدور في بالك؟')+'</p><textarea id="note" rows="4" placeholder="اكتبي هنا .."></textarea>';
    h+='</div><button class="addb" data-note="1">حفظ الملاحظة '+ic('heart',16)+'</button>';
@@ -163,6 +163,24 @@ function render(){
  if(act){var el=document.getElementById(act);if(el){el.focus();if(val!==null)el.value=val}}
  if(nag&&'Notification' in window&&Notification.permission==='granted'&&!notified[waiting.p]){notified[waiting.p]=1;try{new Notification('لسه مصلتش '+waiting.l+' يا چنچون',{icon:'icons/icon-192.png'})}catch(e){}}
 }
+var jarMood='',jarMsg='';
+var JMOODS=[['sad','حزينة'],['tired','تعبانة'],['scared','خايفة'],['happy','مبسوطة'],['lost','مش عارفة']];
+function jarDraw(){
+ if(typeof JAR==='undefined')return;
+ var seen=st.jarSeen||(st.jarSeen=[]),all=[];
+ JAR.forEach(function(x,i){if(!jarMood||x.m===jarMood)all.push(i)});
+ var c=all.filter(function(i){return seen.indexOf(i)<0});
+ if(!c.length){st.jarSeen=seen=seen.filter(function(i){return all.indexOf(i)<0});c=all}
+ var pick=c[Math.floor(Math.random()*c.length)];
+ seen.push(pick);persist();jarMsg=JAR[pick].t}
+function jarSvg(){return '<svg class="jarsvg" viewBox="0 0 120 130" aria-hidden="true"><g><rect x="18" y="14" width="84" height="16" rx="7" fill="#c98a98"/><rect x="24" y="8" width="72" height="10" rx="5" fill="#b8737f"/><path d="M26 30h68v8c10 6 14 16 14 30v34c0 16-10 26-24 26H36c-14 0-24-10-24-26V68c0-14 4-24 14-30z" fill="#fdeee9" fill-opacity=".75" stroke="#d9a5ad" stroke-width="3"/><g fill="#f2b6c0" stroke="#e29aa8" stroke-width="1.5"><rect x="30" y="86" width="24" height="16" rx="3" transform="rotate(-14 42 94)"/><rect x="58" y="80" width="26" height="16" rx="3" transform="rotate(10 71 88)"/><rect x="40" y="62" width="26" height="16" rx="3" transform="rotate(-6 53 70)"/><rect x="66" y="58" width="22" height="15" rx="3" transform="rotate(16 77 65)"/></g><path d="M60 110c-9-7-14-12-14-17 0-5 4-8 8-8 3 0 5 2 6 4 1-2 3-4 6-4 4 0 8 3 8 8 0 5-5 10-14 17z" fill="#b8737f"/></g></svg>'}
+function jarView(){
+ var h='<div class="jar">'+jarSvg()+'<p class="mh">اختاري مزاجك، واسحبي ورقة من البرطمان</p><div class="jchips">';
+ JMOODS.forEach(function(m){h+='<button class="jc'+(jarMood===m[0]?' on':'')+'" data-jm="'+m[0]+'">'+m[1]+'</button>'});
+ h+='</div>';
+ if(jarMsg)h+='<div class="slip" key="'+jarMsg.length+'"><p>'+esc(jarMsg)+'</p><span class="sh">'+ic('heart',16)+'</span></div>';
+ h+='<button class="addb" data-jdraw="1">'+(jarMsg?'ورقة تانية':'اسحبي ورقة')+' '+ic('heart',16)+'</button></div>';
+ return h}
 var pushShow=false;var VAPID_PUB='BBVpR3cCcCuR8NFrj9pcWUeaGIGN0vl1lPsAHmN1rN1d98mtL98DBUUrZkXtqXOfr-61AelJ_amsfEOEek7c89M',pushCode='',pushMsg='';
 function pushOK(){return 'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window}
 function b2u(b){var p='='.repeat((4-b.length%4)%4),r=atob((b+p).replace(/-/g,'+').replace(/_/g,'/')),o=new Uint8Array(r.length);for(var i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o}
@@ -186,12 +204,14 @@ function pushGo(){
 function pushCopy(){var el=document.getElementById('pcode');if(!el)return;var ok=function(){pushMsg='تم النسخ';render()};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(pushCode).then(ok,function(){el.select();document.execCommand('copy');ok()});else{el.select();document.execCommand('copy');ok()}}
 if(pushOK()&&Notification.permission==='granted')navigator.serviceWorker.ready.then(function(r){return r.pushManager.getSubscription()}).then(function(s){if(s){pushCode=pcode(s);if(typeof tab!=='undefined'&&tab==='calm')render()}}).catch(function(){});
-document.addEventListener('click',function(e){var t=e.target.closest('[data-start],[data-go],[data-az],[data-done],[data-snooze],[data-subj],[data-len],[data-run],[data-reset],[data-wird],[data-add],[data-rm],[data-note],[data-pc],[data-undo],[data-gt],[data-an],[data-play],[data-msgok],[data-push],[data-pcopy],[data-pshow]');if(!t)return;
+document.addEventListener('click',function(e){var t=e.target.closest('[data-start],[data-go],[data-az],[data-done],[data-snooze],[data-subj],[data-len],[data-run],[data-reset],[data-wird],[data-add],[data-rm],[data-note],[data-pc],[data-undo],[data-gt],[data-an],[data-play],[data-msgok],[data-push],[data-pcopy],[data-pshow],[data-jm],[data-jdraw]');if(!t)return;
  var d=t.dataset;
  if(d.start){st.started=true;persist();render()}
  else if(d.push)pushGo()
  else if(d.pcopy)pushCopy()
  else if(d.pshow){pushShow=true;render()}
+ else if(d.jm){jarMood=jarMood===d.jm?'':d.jm;render()}
+ else if(d.jdraw){jarDraw();render()}
  else if(d.go){tab=d.go;sel='';window.scrollTo(0,0);render()}
  else if(d.az){showAz=!showAz;render()}
  else if(d.pc){sel=sel===d.pc?'':d.pc;render()}
