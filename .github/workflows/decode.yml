@@ -14,11 +14,14 @@ jobs:
           for b in bundle-*.txt; do
             cut -d' ' -f1 "$b" | while read -r p; do
               [ -z "$p" ] && continue
+              case "$p" in +*) continue;; esac
               mkdir -p "$(dirname "$p")"
               : > "$p"
             done
             while read -r p d; do
               [ -z "$p" ] && continue
+              p="${p#+}"
+              mkdir -p "$(dirname "$p")"
               echo "$d" | base64 -d >> "$p"
             done < "$b"
             rm "$b"
