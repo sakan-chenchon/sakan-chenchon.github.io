@@ -84,10 +84,10 @@ function render(){
   h+='<div class="corner">'+A.im('hcorner')+'</div><header class="top"><button class="rb" data-go="calm" aria-label="إعدادات">'+ic('gear',20)+'</button><div class="tt"><h1>مرحباً يا چنچون '+ic('heart',16)+'</h1><p>كل يوم بداية أجمل ..</p></div><span class="rb">'+ic('crown',20)+'</span></header>';
   h+='<div class="lside">'+A.im('hsprig')+'</div><div class="ayah">'+A.divider()+'<div>﴿ إن مع العسر يسراً ﴾</div>'+A.divider()+'</div>';
   h+='<div class="tiles">'+
-   '<button class="tile" data-go="pray">'+frame('<span class="ti">'+A.im('imosque')+'</span><b>عبادتي</b><small>قرب من الله</small>')+'</button>'+
-   '<button class="tile" data-go="tasks">'+frame('<span class="ti">'+A.im('ibook')+'</span><b>مُنجزاتي</b><small>خطوة كل يوم</small>')+'</button>'+
-   '<button class="tile" data-go="wird">'+frame('<span class="ti bw">'+A.im('ibow')+'</span><b>وردي</b><small>نور يومك</small>')+'</button>'+
-   '<button class="tile" data-go="calm">'+frame('<span class="ti cu">'+A.im('icup')+'</span><b>سَكينتي</b><small>مساحة لقلبك</small>')+'</button></div>';
+   '<button class="tile" data-go="pray">'+frame('<span class="ti">'+A.ti('mosque')+'</span><b>عبادتي</b><small>قرب من الله</small>')+'</button>'+
+   '<button class="tile" data-go="tasks">'+frame('<span class="ti">'+A.ti('book')+'</span><b>مُنجزاتي</b><small>خطوة كل يوم</small>')+'</button>'+
+   '<button class="tile" data-go="wird">'+frame('<span class="ti bw">'+A.ti('bow')+'</span><b>وردي</b><small>نور يومك</small>')+'</button>'+
+   '<button class="tile" data-go="calm">'+frame('<span class="ti cu">'+A.ti('cup')+'</span><b>سَكينتي</b><small>مساحة لقلبك</small>')+'</button></div>';
   h+='<div class="card pn">'+A.divider()+'<p class="pv">'+V[2]+'</p></div>';
   if(nag)h+='<div class="card nag"><b>لسه مصلتش '+waiting.l+' يا چنچون</b><p>روحي لصفحة الصلاة وقوليلي صليتي.</p><button class="p" data-go="pray">يلا</button></div>';
  }else if(tab==='pray'){
