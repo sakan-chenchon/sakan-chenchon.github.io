@@ -143,8 +143,9 @@ function render(){
   h+='<div class="lside t">'+A.im('tsprig')+'</div>'+top('مهامي اليومية','','<span class="tk">'+ic('check',22)+'</span>')+'<div class="card chk">'+st.todos.map(function(t,i){return '<div class="todo'+(t.d?' done':'')+'"><label class="ckl"><span class="ck'+(t.d?' on':'')+'">'+(t.d?ic('check',18):'')+'</span><input type="checkbox" data-tg="'+i+'"'+(t.d?' checked':'')+'><span class="tx">'+esc(t.t)+'</span></label><button class="x g" data-rm="'+i+'" aria-label="مسح">✕</button></div>'}).join('')+'</div><div class="acts addr"><input type="text" id="nt" placeholder="مهمة جديدة"><button class="p" data-add="1">'+ic('plus',18)+' ضيفي</button></div>';
   h+='<div class="card cheer"><div class="bsm">'+A.im('tsprig2')+'</div><p>'+(tdone===st.todos.length&&tdone>0?'خلصتي كل مهامك النهاردة! فخورة بيكي':'أنتِ تبذلين مجهوداً رائعاً، واستحقي كل الخير')+' '+ic('heart',14)+'</p></div>';
  }else if(tab==='calm'){
-  h+=top('سَكينتي','leaf')+'<div class="card cal"><div class="tabs">'+[['gr','دفتر الامتنان'],['kh','خواطري'],['cm','برطمان الطمأنينة']].map(function(t){return '<button data-gt="'+t[0]+'" class="'+(gtab===t[0]?'on':'')+'">'+t[1]+'</button>'}).join('')+'</div>';
+  h+=top('سَكينتي','leaf')+'<div class="card cal"><div class="tabs">'+[['gr','دفتر الامتنان'],['kh','خواطري'],['cm','برطمان الطمأنينة'],['sb','السبحة']].map(function(t){return '<button data-gt="'+t[0]+'" class="'+(gtab===t[0]?'on':'')+'">'+t[1]+'</button>'}).join('')+'</div>';
   if(gtab==='cm'){h+=jarView()}
+  else if(gtab==='sb'){h+=tsbView()}
   else{var lst=gtab==='gr'?st.notes:st.kh;
    h+='<div class="cupart">'+A.im('cup')+'</div><p class="mh">'+(gtab==='gr'?'ما الذي تشعرين بالامتنان له اليوم؟':'ما الذي يدور في بالك؟')+'</p><textarea id="note" rows="4" placeholder="اكتبي هنا .."></textarea>';
    h+='</div><button class="addb" data-note="1">حفظ الملاحظة '+ic('heart',16)+'</button>';
@@ -183,6 +184,44 @@ function jarView(){
  if(jarMsg)h+='<div class="slip" key="'+jarMsg.length+'"><p>'+esc(jarMsg)+'</p><span class="sh">'+ic('heart',16)+'</span></div>';
  h+='<button class="addb" data-jdraw="1">'+(jarMsg?'ورقة تانية':'اسحبي ورقة')+' '+ic('heart',16)+'</button></div>';
  return h}
+
+var TSB=[
+ {id:'free',t:'سبحة حرة',s:[{t:'سبّحي براحتك',n:0}],r:'من غير عدد، عدّي براحتك'},
+ {id:'after',t:'بعد الصلاة',s:[{t:'سبحان الله',n:33},{t:'الحمد لله',n:33},{t:'الله أكبر',n:34}],r:'العدد: 33 سبحان الله، 33 الحمد لله، 34 الله أكبر',f:'معقّبات لا يخيب قائلهن دبر كل صلاة مكتوبة',src:'رواه مسلم'},
+ {id:'sbh',t:'سبحان الله وبحمده',s:[{t:'سبحان الله وبحمده',n:100}],r:'العدد: 100 مرة في اليوم، والأفضل الصبح والمسا',f:'من قال سبحان الله وبحمده في يوم مائة مرة حُطّت خطاياه ولو كانت مثل زبد البحر',src:'متفق عليه'},
+ {id:'sbh2',t:'سبحان الله وبحمده، سبحان الله العظيم',s:[{t:'سبحان الله وبحمده، سبحان الله العظيم',n:100}],r:'مفيش عدد محدد في الحديث، هدفك 100',f:'كلمتان خفيفتان على اللسان، ثقيلتان في الميزان، حبيبتان إلى الرحمن',src:'متفق عليه'},
+ {id:'ist',t:'الاستغفار',s:[{t:'أستغفر الله',n:100}],r:'العدد: 100 مرة في اليوم',f:'كان النبي ﷺ يستغفر الله في اليوم مائة مرة',src:'رواه مسلم'},
+ {id:'sal',t:'الصلاة على النبي ﷺ',s:[{t:'اللهم صلِّ وسلِّم على سيدنا محمد ﷺ',n:100}],r:'مفيش عدد محدد، هدفك 100',f:'من صلّى عليّ صلاة صلّى الله عليه بها عشرًا',src:'رواه مسلم'},
+ {id:'hql',t:'لا حول ولا قوة إلا بالله',s:[{t:'لا حول ولا قوة إلا بالله',n:33}],r:'مفيش عدد محدد، هدفك 33',f:'كلمة من كنوز الجنة',src:'متفق عليه'},
+ {id:'tah',t:'لا إله إلا الله وحده لا شريك له',s:[{t:'لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير',n:100}],r:'العدد: 100 مرة في اليوم',f:'من قالها مائة مرة في يوم كانت له عدل عشر رقاب، وكُتبت له مائة حسنة، ومُحيت عنه مائة سيئة، وكانت له حرزًا من الشيطان يومه ذلك',src:'متفق عليه'},
+ {id:'lah',t:'لا إله إلا الله',s:[{t:'لا إله إلا الله',n:100}],r:'مفيش عدد محدد، هدفك 100'}
+];
+function tsbSt(){var s=st.tsb||(st.tsb={sel:'after',c:{},day:'',today:0});var d=new Date().toDateString();if(s.day!==d){s.day=d;s.today=0}return s}
+function tsbItem(){var s=tsbSt();for(var i=0;i<TSB.length;i++)if(TSB[i].id===s.sel)return TSB[i];return TSB[0]}
+function tsbPos(){var s=tsbSt(),it=tsbItem(),p=s.c[it.id]||(s.c[it.id]={i:0,n:0,fin:false});return p}
+function tsbHtml(){var it=tsbItem(),p=tsbPos(),sp=it.s[p.i],C=2*Math.PI*86,pr=sp.n?Math.min(1,p.n/sp.n):0;
+ var h='<div class="tsb"><p class="tsn">'+esc(sp.t)+'</p>';
+ if(it.s.length>1)h+='<p class="tss">'+['الأولى','التانية','التالتة'][p.i]+' من '+it.s.length+'</p>';
+ h+='<div class="tring"><svg viewBox="0 0 190 190" aria-hidden="true"><defs><linearGradient id="tg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e58ea4"/><stop offset="1" stop-color="#9a7ad0"/></linearGradient></defs><circle cx="95" cy="95" r="86" class="trb"/><circle cx="95" cy="95" r="86" class="trf" id="trf" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+(C*(1-pr)).toFixed(1)+'"/></svg>';
+ h+='<button class="tbtn" data-tbt="1" aria-label="عدّي"><b id="tcn">'+p.n+'</b>'+(sp.n?'<span id="tct">من '+sp.n+'</span>':'<span id="tct">مرة</span>')+'</button></div>';
+ h+=(p.fin?'<p class="tfin">تقبّل الله منكِ، كملتي '+ic('heart',15)+'</p>':'<p class="tfin e">&nbsp;</p>');
+ h+='<button class="trs" data-tbr="1">من الأول</button><p class="tday" id="tday">النهاردة: '+tsbSt().today+'</p></div>';
+ return h}
+function tsbInfo(){var it=tsbItem(),h='<div class="tinfo"><p class="tr1">'+esc(it.r)+'</p>';if(it.f)h+='<p class="tf">'+esc(it.f)+'</p><p class="tsr">'+esc(it.src)+'</p>';return h+'</div>'}
+function tsbView(){var s=tsbSt(),h=tsbHtml()+tsbInfo();h+='<p class="mh tsl">اختاري ذكر</p><div class="tlist">';
+ TSB.forEach(function(it){var tg=it.s.length>1?'33 · 33 · 34':(it.s[0].n?it.s[0].n+' مرة':'من غير عدد');h+='<button class="tit'+(s.sel===it.id?' on':'')+'" data-tbs="'+it.id+'"><span>'+esc(it.t)+'</span><em>'+tg+'</em></button>'});
+ return h+'</div>'}
+function tsbTap(){var s=tsbSt(),it=tsbItem(),p=tsbPos(),sp=it.s[p.i];
+ if(p.fin){p.fin=false;p.n=0;p.i=0;sp=it.s[0];persist();render()}
+ p.n++;s.today++;
+ var v=navigator.vibrate?function(x){try{navigator.vibrate(x)}catch(e){}}:function(){};
+ if(sp.n&&p.n>=sp.n){
+  if(p.i<it.s.length-1){p.i++;p.n=0;v([30,50,30]);persist();render();return}
+  p.fin=true;v([40,60,40,60,140]);persist();render();return}
+ v(12);persist();var bt=document.querySelector('.tbtn');if(bt){bt.classList.remove('pop');void bt.offsetWidth;bt.classList.add('pop')}
+ var c=document.getElementById('tcn');if(c)c.textContent=p.n;
+ var f=document.getElementById('trf');if(f&&sp.n){var C=2*Math.PI*86;f.setAttribute('stroke-dashoffset',(C*(1-p.n/sp.n)).toFixed(1))}
+ var d=document.getElementById('tday');if(d)d.textContent='النهاردة: '+s.today}
 var pushShow=false;var VAPID_PUB='BBVpR3cCcCuR8NFrj9pcWUeaGIGN0vl1lPsAHmN1rN1d98mtL98DBUUrZkXtqXOfr-61AelJ_amsfEOEek7c89M',pushCode='',pushMsg='';
 function pushOK(){return 'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window}
 function b2u(b){var p='='.repeat((4-b.length%4)%4),r=atob((b+p).replace(/-/g,'+').replace(/_/g,'/')),o=new Uint8Array(r.length);for(var i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o}
@@ -206,7 +245,7 @@ function pushGo(){
 function pushCopy(){var el=document.getElementById('pcode');if(!el)return;var ok=function(){pushMsg='تم النسخ';render()};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(pushCode).then(ok,function(){el.select();document.execCommand('copy');ok()});else{el.select();document.execCommand('copy');ok()}}
 if(pushOK()&&Notification.permission==='granted')navigator.serviceWorker.ready.then(function(r){return r.pushManager.getSubscription()}).then(function(s){if(s){pushCode=pcode(s);if(typeof tab!=='undefined'&&tab==='calm')render()}}).catch(function(){});
-document.addEventListener('click',function(e){var t=e.target.closest('[data-start],[data-go],[data-az],[data-done],[data-snooze],[data-subj],[data-len],[data-run],[data-reset],[data-wird],[data-add],[data-rm],[data-note],[data-pc],[data-undo],[data-gt],[data-an],[data-play],[data-msgok],[data-push],[data-pcopy],[data-pshow],[data-jm],[data-jdraw]');if(!t)return;
+document.addEventListener('click',function(e){var t=e.target.closest('[data-start],[data-go],[data-az],[data-done],[data-snooze],[data-subj],[data-len],[data-run],[data-reset],[data-wird],[data-add],[data-rm],[data-note],[data-pc],[data-undo],[data-gt],[data-an],[data-play],[data-msgok],[data-push],[data-pcopy],[data-pshow],[data-jm],[data-jdraw],[data-tbt],[data-tbs],[data-tbr]');if(!t)return;
  var d=t.dataset;
  if(d.start){st.started=true;persist();render()}
  else if(d.push)pushGo()
@@ -214,6 +253,9 @@ document.addEventListener('click',function(e){var t=e.target.closest('[data-star
  else if(d.pshow){pushShow=true;render()}
  else if(d.jm){jarMood=jarMood===d.jm?'':d.jm;render()}
  else if(d.jdraw){jarDraw();render()}
+ else if(d.tbt)tsbTap()
+ else if(d.tbs){tsbSt().sel=d.tbs;persist();render()}
+ else if(d.tbr){var q=tsbPos();q.i=0;q.n=0;q.fin=false;persist();render()}
  else if(d.go){tab=d.go;sel='';window.scrollTo(0,0);render()}
  else if(d.az){showAz=!showAz;render()}
  else if(d.pc){sel=sel===d.pc?'':d.pc;render()}
