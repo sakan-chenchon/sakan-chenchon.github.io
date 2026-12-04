@@ -1,5 +1,5 @@
-const C='sakan-v13';
-const A=['./img/splash2.webp','./img/books.webp', './img/cup.webp', './img/field.webp', './img/hcorner.webp', './img/hsprig.webp', './img/ibook2.webp', './img/ibow2.webp', './img/icup2.webp', './img/imosque2.webp', './img/lantern.webp', './img/mosque.webp', './img/msg.webp', './img/pflower.webp', './img/qcorner.webp', './img/splash.webp', './img/sprig.webp', './img/tsprig.webp', './img/tsprig2.webp'].concat(['./art.js','./fonts/Amiri.ttf','./fonts/ArefRuqaa-Bold.ttf','./fonts/Tajawal-Medium.ttf','./fonts/Tajawal-Bold.ttf','./app.js','./style.css','./manifest.webmanifest','./icons/app2-192.png','./icons/app2-512.png','./icons/app2-180.png','./icons/app2-maskable-512.png']);
+const C='sakan-v14';
+const A=['./img/splash2.webp','./img/books.webp', './img/cup.webp', './img/field.webp', './img/hcorner.webp', './img/hsprig.webp', './img/ibook2.webp', './img/ibow2.webp', './img/icup2.webp', './img/imosque2.webp', './img/lantern.webp', './img/mosque.webp', './img/msg.webp', './img/pflower.webp', './img/qcorner.webp', './img/splash.webp', './img/sprig.webp', './img/tsprig.webp', './img/tsprig2.webp'].concat(['./art.js','./fonts/Amiri.ttf','./fonts/ArefRuqaa-Bold.ttf','./fonts/Tajawal-Medium.ttf','./fonts/Tajawal-Bold.ttf','./app.js','./style.css','./manifest.webmanifest','./icons/app2-192.png','./icons/badge-96.png','./icons/app2-512.png','./icons/app2-180.png','./icons/app2-maskable-512.png']);
 const SHELL=/\.(html|js|css|webmanifest)$/;const IMG=/\/img\//;
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(A.map(u=>fetch(new Request(u,{cache:'reload'})).then(r=>{if(r.ok)return c.put(u,r)}).catch(()=>{})))));self.skipWaiting();});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim();});
@@ -13,7 +13,7 @@ self.addEventListener('fetch',e=>{
 });
 self.addEventListener('push',e=>{
  let d={};try{d=e.data?e.data.json():{}}catch(x){d={body:e.data?e.data.text():''}}
- const t=(d.title||'سَكَن').toString().slice(0,60),o={body:(d.body||'').toString().slice(0,200),icon:'./icons/app2-192.png',badge:'./icons/app2-192.png',tag:d.tag||'sakan',renotify:true,lang:'ar',dir:'rtl',vibrate:[120,60,120],data:{url:d.url||'./'}};
+ const t=(d.title||'سَكَن').toString().slice(0,60),o={body:(d.body||'').toString().slice(0,200),icon:'./icons/app2-192.png',image:d.image||undefined,badge:d.badge||'./icons/badge-96.png',tag:d.tag||'sakan',renotify:true,lang:'ar',dir:'rtl',vibrate:[120,60,120],data:{url:d.url||'./'}};
  e.waitUntil(self.registration.showNotification(t,o));
 });
 self.addEventListener('notificationclick',e=>{
