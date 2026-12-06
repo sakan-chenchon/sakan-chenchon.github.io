@@ -242,10 +242,11 @@ function adhGo(d){var S=ADH[adhSet],o=adhSt(adhSet);o.n=0;o.i+=d;if(o.i<0)o.i=0;
 function adhTap(){var S=ADH[adhSet],o=adhSt(adhSet),it=S.s[o.i],v=function(x){try{navigator.vibrate&&navigator.vibrate(x)}catch(e){}};
  o.n++;if(o.n>=it.n){v([30,50,30]);adhGo(1);return}
  v(12);persist();var c=document.getElementById('acn');if(c)c.textContent=o.n;var b=document.querySelector('.abtn');if(b){b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}}
-var pushShow=false;var VAPID_PUB='BBVpR3cCcCuR8NFrj9pcWUeaGIGN0vl1lPsAHmN1rN1d98mtL98DBUUrZkXtqXOfr-61AelJ_amsfEOEek7c89M',pushCode='',pushMsg='';
+var pushShow=false;var VAPID_PUB='BMeFKVGAdd5wu5m5hSqYlnOAlGzKwNOpNOKk8tchGdGIA3r3i8kFIQZl9V-GVrZOw4JUuIuCITJ6OJm5Uq0B7h8',pushCode='',pushMsg='';
 function pushOK(){return 'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window}
 function b2u(b){var p='='.repeat((4-b.length%4)%4),r=atob((b+p).replace(/-/g,'+').replace(/_/g,'/')),o=new Uint8Array(r.length);for(var i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o}
 function pcode(sub){return btoa(JSON.stringify(sub.toJSON()))}
+function keyOK(sub){try{var k=sub&&sub.options&&sub.options.applicationServerKey;if(!k)return false;var a=new Uint8Array(k),b=b2u(VAPID_PUB);if(a.length!==b.length)return false;for(var i=0;i<a.length;i++)if(a[i]!==b[i])return false;return true}catch(e){return false}}
 function pushCard(){
  var h='<div class="card pushc"><h3>الإشعارات '+ic('heart',15)+'</h3>';
  if(!pushOK()){h+='<p class="mh">'+(/iPhone|iPad|iPod/.test(navigator.userAgent)?'على الآيفون الإشعارات بتشتغل بس بعد ما تضيفي التطبيق للشاشة الرئيسية (iOS 16.4 أو أحدث).':'المتصفح ده مش بيدعم الإشعارات. جربي كروم على الأندرويد.')+'</p></div>';return h}
@@ -260,11 +261,11 @@ function pushGo(){
  pushMsg='';
  Notification.requestPermission().then(function(p){
   if(p!=='granted'){pushMsg=p==='denied'?'الإشعارات اتقفلت. فعليها من إعدادات الموقع.':'لم يتم السماح بالإشعارات.';render();return}
-  return navigator.serviceWorker.ready.then(function(reg){return reg.pushManager.getSubscription().then(function(s){return s||reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b2u(VAPID_PUB)})})}).then(function(s){pushCode=pcode(s);render()})
+  return navigator.serviceWorker.ready.then(function(reg){return reg.pushManager.getSubscription().then(function(s){if(s&&keyOK(s))return s;if(s)return s.unsubscribe().then(function(){return null},function(){return null});return null}).then(function(s){return s||reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b2u(VAPID_PUB)})})}).then(function(s){pushCode=pcode(s);pushMsg='';render()})
  }).catch(function(){pushMsg='حصلت مشكلة في تفعيل الإشعارات. جربي تاني بعد شوية.';render()})}
 function pushCopy(){var el=document.getElementById('pcode');if(!el)return;var ok=function(){pushMsg='تم النسخ';render()};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(pushCode).then(ok,function(){el.select();document.execCommand('copy');ok()});else{el.select();document.execCommand('copy');ok()}}
-if(pushOK()&&Notification.permission==='granted')navigator.serviceWorker.ready.then(function(r){return r.pushManager.getSubscription()}).then(function(s){if(s){pushCode=pcode(s);if(typeof tab!=='undefined'&&tab==='calm')render()}}).catch(function(){});
+if(pushOK()&&Notification.permission==='granted')navigator.serviceWorker.ready.then(function(r){return r.pushManager.getSubscription()}).then(function(s){if(s&&keyOK(s)){pushCode=pcode(s);if(typeof tab!=='undefined'&&tab==='calm')render()}}).catch(function(){});
 document.addEventListener('click',function(e){var t=e.target.closest('[data-start],[data-go],[data-az],[data-done],[data-snooze],[data-subj],[data-len],[data-run],[data-reset],[data-wird],[data-add],[data-rm],[data-note],[data-pc],[data-undo],[data-gt],[data-an],[data-play],[data-msgok],[data-push],[data-pcopy],[data-pshow],[data-jm],[data-jdraw],[data-tbt],[data-tbs],[data-tbr],[data-ak],[data-ar],[data-at],[data-ap],[data-an2]');if(!t)return;
  var d=t.dataset;
  if(d.start){st.started=true;persist();render()}
