@@ -68,6 +68,7 @@ var SN=["الفاتحة", "البقرة", "آل عمران", "النساء", "ا
 var RC=[['mishari_al_afasy','مشاري راشد العفاسي',7],['siddiq_minshawi','محمد صديق المنشاوي',9],['khalil_al_husary','محمود خليل الحصري',6],['abdul_baset','عبد الباسط عبد الصمد',2]];
 var CHS=[286,56708,32130,35002,26228,27874,31034,11629,23682,16480,17144,15932,7809,7690,6101,16963,14384,14243,8620,11792,10853,11516,9560,12474,8291,11843,10384,12866,9235,7543,4766,3379,12300,7836,7054,6564,8123,6659,10585,10991,7322,7674,7785,3166,4516,5798,5256,5386,3339,3303,3303,2870,3126,3245,3550,3674,5472,4448,4218,3395,2087,1657,1761,2368,2711,2408,2940,2762,2421,2077,2087,2462,1870,2255,1498,2328,1808,1672,1675,1254,938,737,1607,978,1006,572,667,847,1277,763,544,707,395,253,363,650,289,911,371,398,360,297,184,337,246,200,270,131,244,209,218,141,193,198];
 var BPS={'mishari_al_afasy':16006,'siddiq_minshawi':14429,'khalil_al_husary':10816,'abdul_baset':19716};
+var BUILD='25';
 var QSEC=48000;
 if(!st.q||!st.q.s)st.q={s:2,a:57,r:RC[0][0]};
 if(!RC.some(function(x){return x[0]===st.q.r}))st.q.r=RC[0][0];
@@ -146,7 +147,7 @@ function astep(d){var q=st.q;if(d>0){if(q.a<AC[q.s-1])q.a++;else if(q.s<114){q.s
 var qdl=null,qallArm=false;
 function mb(b){b=b||0;if(b>=1e9)return (Math.round(b/1e8)/10)+' جيجا';return (Math.round(b/1e5)/10)+' ميجا'}
 function ofMap(r){st.of=st.of||{r:{}};st.of.r[r]=st.of.r[r]||{};return st.of.r[r]}
-function ofSurah(r,s){var m=st.of&&st.of.r&&st.of.r[r];return (m&&m[s])||null}
+function ofSurah(r,s){var m=st.of&&st.of.r&&st.of.r[r],e=(m&&m[s])||null;return (e&&e.v===2&&e.b>0)?e:null}
 function ofBytes(r){var m=(st.of&&st.of.r&&st.of.r[r])||{},t=0;for(var k in m)t+=m[k].b||0;return t}
 function ofCount(r){var m=(st.of&&st.of.r&&st.of.r[r])||{},n=0;for(var k in m)n++;return n}
 function ofBytesAll(){var R=(st.of&&st.of.r)||{},t=0;for(var r in R){for(var k in R[r])t+=R[r][k].b||0}return t}
@@ -192,7 +193,7 @@ function qnext(){
    var blob=new Blob(chunks,{type:'audio/mpeg'});
    return caches.open(QC2).then(function(c){
     return c.put(u,new Response(blob,{headers:{'Content-Type':'audio/mpeg','Content-Length':String(blob.size)}})).then(function(){
-     var m=ofMap(r);m[s]={b:blob.size,t:Date.now()};persist();
+     var m=ofMap(r);m[s]={b:blob.size,t:Date.now(),v:2};persist();
      return fetch(u2,{cache:'no-store'}).then(function(r2){return r2&&r2.ok?r2.json():null}).then(function(jj){if(jj){var a=tmParse(jj);if(a)TM[r+'|'+s]=a;return c.put(u2,new Response(JSON.stringify(jj),{headers:{'Content-Type':'application/json'}}))}}).catch(function(){}).then(function(){
       return fetch(qtxt(s),{cache:'no-store'}).then(function(r3){if(r3&&r3.ok)return c.put(qtxt(s),r3)}).catch(function(){});
      });
@@ -271,6 +272,7 @@ function render(){
    '<button class="tile" data-go="wird">'+frame('<span class="ti bw">'+A.ti('bow')+'</span><b>وردي</b><small>نور يومك</small>')+'</button>'+
    '<button class="tile" data-go="calm">'+frame('<span class="ti cu">'+A.ti('cup')+'</span><b>سَكينتي</b><small>مساحة لقلبك</small>')+'</button></div>';
   h+='<div class="card pn">'+A.divider()+'<p class="pv">'+V[2]+'</p></div>';
+  h+='<p class="vv">سَكَن · نسخة '+BUILD+'</p>';
   if(nag)h+='<div class="card nag"><b>لسه مصلتش '+waiting.l+' يا چنچون</b><p>روحي لصفحة الصلاة وقوليلي صليتي.</p><button class="p" data-go="pray">يلا</button></div>';
  }else if(tab==='pray'){
   h+='<div class="sky"><div class="msq">'+A.im('mosque')+'</div></div><h2 class="stitle">مواقيت الصلاة</h2>'+A.divider();
@@ -312,7 +314,7 @@ function render(){
   if(gtab==='cm'){h+=jarView()}
   else if(gtab==='sb'){h+=(adhSet?adhView():tsbView())}
   else{var lst=gtab==='gr'?st.notes:st.kh;
-   h+='<div class="cupart">'+A.im('cup')+'</div><p class="mh">'+(gtab==='gr'?'ما الذي تشعرين بالامتنان له اليوم؟':'ما الذي يدور في بالك؟')+'</p><textarea id="note" rows="4" placeholder="اكتبي هنا .."></textarea>';
+   h+='<div class="cupart">'+A.im('cup')+'</div><p class="mh">'+(gtab==='gr'?'ما الذي تشعرين بالامتنان له اليوم؟':'ما الذي يدور في بالك؟')+'</p><textarea id="note" rows="4" placeholder="اكتبي هنا ..">'+(st.dnote?esc(st.dnote):'')+'</textarea>';
    h+='</div><button class="addb" data-note="1">حفظ الملاحظة '+ic('heart',16)+'</button>';
    if(lst.length){h+='<h3 class="sec">ملاحظاتي</h3>';lst.slice().reverse().slice(0,20).forEach(function(n){h+='<div class="card note"><small>'+esc(n.d)+'</small><p>'+esc(n.t)+'</p></div>'})}
   }
@@ -469,7 +471,7 @@ document.addEventListener('click',function(e){var t=e.target.closest('[data-star
  else if(d.msgok){st.msgDay=st.date;persist();render()}
  else if(d.add){var i=document.getElementById('nt'),v=i.value.trim();if(v){st.todos.push({t:v,d:false});persist();render()}}
  else if(d.rm){st.todos.splice(+d.rm,1);persist();render()}
- else if(d.note){var n=document.getElementById('note'),v2=n.value.trim();if(v2){var c=cairo(new Date()),lst=gtab==='kh'?st.kh:st.notes;lst.push({d:c.d+' '+MON[c.m-1],t:v2});persist();render()}}
+ else if(d.note){var n=document.getElementById('note'),v2=n.value.trim();if(v2){var c=cairo(new Date()),lst=gtab==='kh'?st.kh:st.notes;lst.push({d:c.d+' '+MON[c.m-1],t:v2});st.dnote='';persist();render()}}
 });
 document.addEventListener('change',function(e){var t=e.target;
  if(t.dataset.photo&&t.files&&t.files[0]){sel='';onFile(t.dataset.photo,t.files[0])}
@@ -480,6 +482,7 @@ document.addEventListener('change',function(e){var t=e.target;
  else if(t.dataset.qs){st.q.s=+t.value;st.q.a=1;qpos();if(playing)aplay();else render()}
  else if(t.dataset.qa){st.q.a=+t.value;qpos();if(playing)aplay();else render()}
 });
+document.addEventListener('input',function(e){if(e.target&&e.target.id==='note'){st.dnote=e.target.value;persist()}});
 document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.id==='nt'){var v=e.target.value.trim();if(v){st.todos.push({t:v,d:false});persist();render()}}});
 setInterval(function(){
  var cd=document.getElementById('cd');if(cd)cd.textContent=hms(nextAt-Date.now());
@@ -491,5 +494,43 @@ function adhLink(u){var m=/[?&]adh=(sb|ms|sl|ap)/.exec(u||'');if(m){tab='calm';g
 adhLink(location.search);
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.go&&adhLink(e.data.go)){window.scrollTo(0,0);render()}});
 render();
-if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){})});
+/* ===== one-time update onto the current build ===== */
+function rlOnce(){
+ try{var n=+(sessionStorage.getItem('sakan.rl')||0);if(n>2)return;sessionStorage.setItem('sakan.rl',String(n+1))}catch(e){}
+ location.reload();
+}
+function clrShell(cb){
+ var keep={'sakan-surah-v1':1};
+ try{caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return !keep[k]}).map(function(k){return caches.delete(k)}))}).then(cb,function(){cb()})}catch(e){cb()}
+}
+function updCheck(){
+ if(!navigator.onLine)return;
+ fetch('build.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){
+  if(j&&j.build&&String(j.build)!==BUILD)clrShell(rlOnce);
+ }).catch(function(){});
+}
+if('serviceWorker' in navigator){
+ navigator.serviceWorker.addEventListener('controllerchange',function(){rlOnce()});
+ window.addEventListener('load',function(){
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){
+   try{reg.update()}catch(e){}
+   document.addEventListener('visibilitychange',function(){if(!document.hidden){try{reg.update()}catch(e){}updCheck()}});
+   window.addEventListener('online',updCheck);
+   setTimeout(updCheck,1200);setTimeout(updCheck,6000);setTimeout(updCheck,20000);
+  }).catch(function(){});
+ });
+}
+/* ===== drop anything stored by an older build, and stored entries whose file is gone ===== */
+(function(){
+ var R=(st.of&&st.of.r)||{},ch=false;
+ for(var r in R){for(var s in R[r]){var e=R[r][s];if(!e||e.v!==2||!e.b){delete R[r][s];ch=true}}}
+ if(ch)persist();
+ try{caches.open(QC2).then(function(c){return c.keys().then(function(ks){
+  var u={};ks.forEach(function(k){u[k.url]=1});
+  var gone=false;
+  for(var r2 in R){for(var s2 in R[r2]){if(!u[suUrl(r2,+s2)]){delete R[r2][s2];gone=true}}}
+  if(gone){persist();render()}
+  ks.forEach(function(k){if(/everyayah\.com|islamic\.network/.test(k.url))c.delete(k)});
+ })}).catch(function(){})}catch(e){}
+})();
 })();

@@ -224,3 +224,5 @@ textarea{resize:none;min-height:100px}
 .ofst{font-size:13px;color:var(--ink2);margin:8px 0 0;line-height:1.6}
 .ofr{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .ofr button{font-size:14px;padding:8px 14px}
+
+.vv{text-align:center;font-size:11px;color:var(--ink2);opacity:.6;margin:16px 0 4px;letter-spacing:.3px}
