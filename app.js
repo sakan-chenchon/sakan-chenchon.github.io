@@ -71,27 +71,93 @@ var BPC={'Alafasy_128kbps': 2526, 'Minshawy_Murattal_128kbps': 2290, 'Husary_128
 var QALL=715001;
 if(!st.q||!st.q.s)st.q={s:2,a:57,r:RC[0][0]};
 if(!RC.some(function(x){return x[0]===st.q.r}))st.q.r=RC[0][0];
-var au=new Audio(),playing=false,aerr='',TXT={};au.preload='none';
+var playing=false,aerr='',TXT={};
 function p3(n){return ('00'+n).slice(-3)}
-function aurl(){return 'https://everyayah.com/data/'+st.q.r+'/'+p3(st.q.s)+p3(st.q.a)+'.mp3'}
 function qpos(){st.pos=SN[st.q.s-1]+'، آية '+st.q.a;persist()}
 function ldtxt(n){if(TXT[n]||TXT['l'+n])return;TXT['l'+n]=1;fetch(qtxt(n)).then(function(r){return r.json()}).then(function(j){TXT[n]=j.data.ayahs.map(function(x){return x.text});render()}).catch(function(){caches.open(QC).then(function(c){return c.match(qtxt(n))}).then(function(res){return res?res.json():null}).then(function(j){if(j&&j.data){TXT[n]=j.data.ayahs.map(function(x){return x.text});render()}else TXT['l'+n]=0}).catch(function(){TXT['l'+n]=0})})}
 function atxt(){var a=TXT[st.q.s];if(!a)return '';var t=a[st.q.a-1]||'';if(st.q.a===1&&st.q.s!==1&&t.indexOf('بِسْمِ')===0)t=t.split(' ').slice(4).join(' ');return t}
-var aptok=0,obu=null;
-function netplay(u){au.src=u;var p=au.play();if(p&&p.catch)p.catch(function(){playing=false;aerr=ofSurah(st.q.r,st.q.s)?'ما قدرتش أشغل الصوت.':'ما قدرتش أشغل الصوت، اتأكدي من النت، أو نزّلي السورة من تحت عشان تشتغل من غير نت.';render()})}
-function aplay(){aerr='';playing=true;var r=st.q.r,s=st.q.s,u=aurl(),tok=++aptok;
- if(ofSurah(r,s)){
-  caches.open(QC).then(function(c){return c.match(u)}).then(function(res){
-   if(tok!==aptok)return;
-   if(!res){netplay(u);return}
-   return res.blob().then(function(b){if(tok!==aptok)return;if(obu){try{URL.revokeObjectURL(obu)}catch(e){}}obu=URL.createObjectURL(b);au.src=obu;var p=au.play();if(p&&p.catch)p.catch(function(){playing=false;aerr='ما قدرتش أشغل الصوت.';render()})});
-  }).catch(function(){if(tok===aptok)netplay(u)});
- }else netplay(u);
- qpos();render()}
-function astop(){playing=false;au.pause();render()}
+/* ===== gapless audio engine ===== */
+var ACX=null,AQB={},AQK=[],aqChain=[],aqTok=0,aqTimer=null,aqPaused=false,AQLOG=[];
+function actx(){if(!ACX){var C=window.AudioContext||window.webkitAudioContext;ACX=new C()}return ACX}
+function aqId(r,s,a){return r+'|'+s+'|'+a}
+function aqAt(s,a,d){if(d>0){if(a<AC[s-1])return[s,a+1];if(s<114)return[s+1,1];return null}if(a>1)return[s,a-1];if(s>1)return[s-1,AC[s-2]];return null}
+function aqIn(k){for(var i=0;i<aqChain.length;i++)if(aqChain[i].k===k)return true;return false}
+function aqTrim(b){
+ var sr=b.sampleRate,n=b.length,nc=b.numberOfChannels,win=Math.max(1,Math.round(sr*0.01)),ch=[],c,i,j,k,v;
+ for(c=0;c<nc;c++)ch.push(b.getChannelData(c));
+ var pk=0;
+ for(i=0;i<n;i+=7){for(k=0;k<nc;k++){v=ch[k][i];if(v<0)v=-v;if(v>pk)pk=v}}
+ var th=Math.max(0.004,pk*0.01);
+ function rmsAt(i){var e=Math.min(n,i+win),t=0;for(var q=i;q<e;q++){for(var kk=0;kk<nc;kk++){var w=ch[kk][q];t+=w*w}}return Math.sqrt(t/((e-i)*nc))}
+ var first=0,last=n;
+ for(i=0;i+win<=n;i+=win){if(rmsAt(i)>th){first=i;break}}
+ for(i=n-win;i>=0;i-=win){if(rmsAt(i)>th){last=i+win;break}}
+ var a0=Math.max(0,first-Math.round(sr*0.02)),a1=Math.min(n,last+Math.round(sr*0.045));
+ if(a1-a0<Math.round(sr*0.2)){a0=0;a1=n}
+ return {off:a0/sr,dur:(a1-a0)/sr,full:b.duration,cut:(a0+(n-a1))/sr};
+}
+function aqGC(){var t=0;for(var i=0;i<AQK.length;i++){var e=AQB[AQK[i]];if(e)t+=e.dur}
+ while(AQK.length>1&&(AQK.length>4||t>240)){var old=AQK[0];if(aqIn(old))break;AQK.shift();var o=AQB[old];if(o)t-=o.dur;delete AQB[old]}
+}
+function aqLoad(s,a){
+ var r=st.q.r,k=aqId(r,s,a);
+ if(AQB[k])return Promise.resolve(AQB[k]);
+ var u=qkey(r,s,a),p;
+ if(ofSurah(r,s))p=caches.open(QC).then(function(c){return c.match(u)}).then(function(res){return res||fetch(u,{cache:'no-store'})});
+ else p=fetch(u,{cache:'no-store'});
+ return Promise.resolve(p).then(function(res){if(!res||!res.ok)throw new Error('net');return res.arrayBuffer()})
+ .then(function(ab){return new Promise(function(ok,bad){var ctx=actx();try{ctx.decodeAudioData(ab,ok,bad)}catch(e){bad(e)}})})
+ .then(function(buf){var t=aqTrim(buf);t.buf=buf;AQB[k]=t;AQK.push(k);aqGC();return t});
+}
+function aqStopNodes(){for(var i=0;i<aqChain.length;i++){try{aqChain[i].node.onended=null;aqChain[i].node.stop(0)}catch(e){}}aqChain=[]}
+function aqAdd(pos,when,tok){
+ var k=aqId(st.q.r,pos[0],pos[1]),e=AQB[k];
+ if(!e)return false;
+ var ctx=actx(),src=ctx.createBufferSource();
+ src.buffer=e.buf;src.connect(ctx.destination);
+ var it={s:pos[0],a:pos[1],k:k,start:when,dur:e.dur,node:src};
+ if(AQLOG.length<400)AQLOG.push({s:pos[0],a:pos[1],start:Math.round(when*1000)/1000,dur:Math.round(e.dur*1000)/1000,full:Math.round(e.full*1000)/1000,off:Math.round(e.off*1000)/1000});
+ src.onended=function(){
+  var i=aqChain.indexOf(it);if(i>=0)aqChain.splice(i,1);
+  if(tok!==aqTok)return;
+  if(aqChain.length){var nx=aqChain[0];st.q.s=nx.s;st.q.a=nx.a;qpos();render()}
+  else{var p=aqAt(it.s,it.a,1);if(p&&playing){st.q.s=p[0];st.q.a=p[1];qpos();render();aqPump()}else{playing=false;render()}}
+ };
+ src.start(when,e.off,e.dur);
+ aqChain.push(it);
+ return true;
+}
+function aqErr(tok){if(tok!==aqTok)return;playing=false;aqStopNodes();aerr=ofSurah(st.q.r,st.q.s)?'ما قدرتش أشغل الصوت.':'ما قدرتش أشغل الصوت، اتأكدي من النت، أو نزّلي السورة من تحت عشان تشتغل من غير نت.';render()}
+function aqPump(){
+ if(!playing)return;
+ if(aqTimer){clearTimeout(aqTimer);aqTimer=null}
+ var ctx=actx(),tok=aqTok,now=ctx.currentTime;
+ if(!aqChain.length){
+  if(!aqAdd([st.q.s,st.q.a],now+0.05,tok)){
+   aqLoad(st.q.s,st.q.a).then(function(){if(tok===aqTok&&playing)aqPump()}).catch(function(){aqErr(tok)});
+   return;
+  }
+ }
+ for(var g=0;g<3&&aqChain.length<2;g++){
+  var last=aqChain[aqChain.length-1];if(!last)break;
+  var pos=aqAt(last.s,last.a,1);if(!pos)break;
+  var k=aqId(st.q.r,pos[0],pos[1]);
+  if(!AQB[k]){aqLoad(pos[0],pos[1]).then(function(){if(tok===aqTok&&playing)aqPump()}).catch(function(){});break}
+  aqAdd(pos,last.start+last.dur,tok);
+ }
+ var l2=aqChain[aqChain.length-1];
+ if(l2){var p2=aqAt(l2.s,l2.a,1);if(p2&&!AQB[aqId(st.q.r,p2[0],p2[1])])aqLoad(p2[0],p2[1]).catch(function(){})}
+ aqTimer=setTimeout(aqPump,300);
+}
+function aplay(){
+ aerr='';
+ var ctx=actx();
+ if(ctx.state!=='running'){try{ctx.resume()}catch(e){}}
+ if(aqPaused&&aqChain.length&&aqChain[0].s===st.q.s&&aqChain[0].a===st.q.a){aqPaused=false;playing=true;aqPump();render();return}
+ aqPaused=false;playing=true;aqStopNodes();aqTok++;aqPump();qpos();render();
+}
+function astop(){playing=false;aqPaused=true;if(aqTimer){clearTimeout(aqTimer);aqTimer=null}try{actx().suspend()}catch(e){}render()}
 function astep(d){var q=st.q;if(d>0){if(q.a<AC[q.s-1])q.a++;else if(q.s<114){q.s++;q.a=1}else{return false}}else{if(q.a>1)q.a--;else if(q.s>1){q.s--;q.a=AC[q.s-1]}else return false}return true}
-au.onended=function(){if(playing&&astep(1))aplay();else{playing=false;render()}};
-au.onerror=function(){if(playing){playing=false;aerr='ما قدرتش أشغل الصوت، اتأكدي إن النت شغال.';render()}};
 /* ===== offline quran audio ===== */
 var QC='sakan-audio-v1',qdl=null,qallArm=false;
 function p3s(n){return ('00'+n).slice(-3)}
