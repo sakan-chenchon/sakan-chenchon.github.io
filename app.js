@@ -103,6 +103,9 @@ function ofMap(r){st.of=st.of||{r:{}};st.of.r[r]=st.of.r[r]||{};return st.of.r[r
 function ofSurah(r,s){var m=st.of&&st.of.r&&st.of.r[r];return (m&&m[s])||null}
 function ofBytes(r){var m=(st.of&&st.of.r&&st.of.r[r])||{},t=0;for(var k in m)t+=m[k].b||0;return t}
 function ofCount(r){var m=(st.of&&st.of.r&&st.of.r[r])||{},n=0;for(var k in m)n++;return n}
+function ofBytesAll(){var R=(st.of&&st.of.r)||{},t=0;for(var r in R){for(var k in R[r])t+=R[r][k].b||0}return t}
+function ofCountAll(){var R=(st.of&&st.of.r)||{},n=0;for(var r in R){for(var k in R[r])n++}return n}
+function rname(r){for(var i=0;i<RC.length;i++)if(RC[i][0]===r)return RC[i][1];return r}
 function qneed(need,cb){
  if(!navigator.storage||!navigator.storage.estimate){cb(true,0);return}
  navigator.storage.estimate().then(function(e){var free=(e.quota||0)-(e.usage||0);cb(free>need*1.15,free)}).catch(function(){cb(true,0)})
@@ -159,32 +162,35 @@ function qworker(){
 }
 function qfin(){qdl=null;persist();render()}
 function qdel(s){
- var r=st.q.r;
- caches.open(QC).then(function(c){var ps=[];for(var a=1;a<=AC[s-1];a++)ps.push(c.delete(qkey(r,s,a)));ps.push(c.delete(qtxt(s)));return Promise.all(ps)})
+ var r=st.q.r,R=(st.of&&st.of.r)||{},keepTxt=false;
+ for(var o in R){if(o!==r&&R[o]&&R[o][s])keepTxt=true}
+ caches.open(QC).then(function(c){var ps=[];for(var a=1;a<=AC[s-1];a++)ps.push(c.delete(qkey(r,s,a)));if(!keepTxt)ps.push(c.delete(qtxt(s)));return Promise.all(ps)})
  .then(function(){var m=st.of&&st.of.r&&st.of.r[r];if(m)delete m[s];persist();render()});
 }
 function qdelAll(){
- var r=st.q.r,pre='https://everyayah.com/data/'+r+'/';
- caches.open(QC).then(function(c){return c.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.url.indexOf(pre)===0||k.url.indexOf('api.alquran.cloud')>=0}).map(function(k){return c.delete(k)}))})})
- .then(function(){if(st.of&&st.of.r)delete st.of.r[r];persist();render()});
+ caches.open(QC).then(function(c){return c.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.url.indexOf('https://everyayah.com/data/')===0||k.url.indexOf('api.alquran.cloud')>=0}).map(function(k){return c.delete(k)}))})})
+ .then(function(){if(st.of)st.of.r={};persist();render()});
 }
 function ofUI(){
- var r=st.q.r,s=st.q.s,have=ofSurah(r,s),tot=ofBytes(r),cnt=ofCount(r);
+ var r=st.q.r,s=st.q.s,have=ofSurah(r,s),tot=ofBytesAll(),cnt=ofCountAll();
  var h='<div class="ofs"><div class="ofh"><b>القرآن من غير نت</b><small>نزّلي السورة مرة واحدة وتشتغل بعد كده بدون إنترنت.</small></div>';
  if(qdl&&qdl.r===r){
   var pc=Math.min(100,Math.round(qdl.done/Math.max(1,qdl.tot)*100));
   h+='<div class="bar"><i style="width:'+pc+'%"></i></div><p class="ofst">بيتحمّل '+pc+'%، '+qdl.done+' من '+qdl.tot+' آية'+(qdl.bytes?'، '+mb(qdl.bytes):'')+'</p><div class="ofr"><button class="g" data-qstop="1">وقفي التحميل</button></div>';
+ }else if(qdl){
+  h+='<p class="ofst">فيه تحميل شغال دلوقتي بصوت '+rname(qdl.r)+'. استني لحد ما يخلص، أو وقفيه.</p><div class="ofr"><button class="g" data-qstop="1">وقفي التحميل</button></div>';
  }else if(have){
-  h+='<p class="ofst">سورة '+SN[s-1]+' محفوظة على الموبايل ('+mb(have.b)+').</p><div class="ofr"><button class="g" data-qdel="'+s+'">امسحيها</button><button class="g" data-qdelall="1">امسحي كل المحفوظ</button></div>';
+  h+='<p class="ofst">سورة '+SN[s-1]+' محفوظة على الموبايل بصوت '+rname(r)+' ('+mb(have.b)+').</p><div class="ofr"><button class="g" data-qdel="'+s+'">امسحيها</button></div>';
  }else{
-  h+='<div class="ofr"><button class="p" data-qdl="'+s+'">نزّلي سورة '+SN[s-1]+' (≈'+ofsz(r,s)+' ميجا)</button></div>';
-  h+='<p class="ofst">'+(cnt?'المحفوظ: '+cnt+' سورة، '+mb(tot):'مفيش حاجة محفوظة لحد دلوقتي')+'</p>';
+  h+='<p class="ofst">هتتحفظ بصوت '+rname(r)+'.</p><div class="ofr"><button class="p" data-qdl="'+s+'">نزّلي سورة '+SN[s-1]+' (≈'+ofsz(r,s)+' ميجا)</button></div>';
  }
  if(!qdl){
   var full=Math.round(QALL*BPC[r]/1e6),fs=(full>=1000?(Math.round(full/100)/10)+' جيجا':full+' ميجا');
   h+='<div class="ofr"><button class="'+(qallArm?'p':'g')+'" data-qall="1">'+(qallArm?'متأكدة؟ هتنزّل ≈'+fs:'نزّلي القرآن كله (≈'+fs+')')+'</button></div>';
   if(qallArm)h+='<p class="ofst">ده كبير على مساحة الموبايل عادةً. الأفضل تنزّلي السور اللي بتسمعيها.</p>';
  }
+ h+='<p class="ofst">'+(cnt?'المحفوظ على الموبايل: '+cnt+' سورة، '+mb(tot):'مفيش حاجة محفوظة لحد دلوقتي')+'</p>';
+ if(cnt&&!qdl)h+='<div class="ofr"><button class="g" data-qdelall="1">امسحي كل المحفوظ</button></div>';
  h+='</div>';
  return h;
 }
