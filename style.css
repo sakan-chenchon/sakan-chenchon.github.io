@@ -214,3 +214,13 @@ textarea{resize:none;min-height:100px}
 .abtn b{font-size:36px;line-height:1.1}.abtn span{font-size:14px;opacity:.9}.abtn.pop{animation:tpop .22s ease-out}
 .anv{display:flex;justify-content:space-between;gap:10px;margin:10px 4px 2px}.anv .trs[disabled]{opacity:.4}
 .afin{padding:30px 10px;color:#a45aa5;font-size:22px}.afin p{margin:4px}.afin .asm{font-size:16px;color:var(--ink2)}
+
+/* offline quran audio */
+.ofs{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px;padding-bottom:58px}
+.ofh b{font-size:16px}
+.ofh small{display:block;color:var(--ink2);font-size:13px;margin-top:2px;line-height:1.6}
+.bar{height:10px;background:#f3ddd8;border-radius:999px;overflow:hidden;margin:10px 0 0}
+.bar>i{display:block;height:100%;background:var(--rose);border-radius:999px;transition:width .3s}
+.ofst{font-size:13px;color:var(--ink2);margin:8px 0 0;line-height:1.6}
+.ofr{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.ofr button{font-size:14px;padding:8px 14px}
