@@ -77,7 +77,7 @@ function qpos(){st.pos=SN[st.q.s-1]+'، آية '+st.q.a;persist()}
 function ldtxt(n){if(TXT[n]||TXT['l'+n])return;TXT['l'+n]=1;fetch(qtxt(n)).then(function(r){return r.json()}).then(function(j){TXT[n]=j.data.ayahs.map(function(x){return x.text});render()}).catch(function(){caches.open(QC).then(function(c){return c.match(qtxt(n))}).then(function(res){return res?res.json():null}).then(function(j){if(j&&j.data){TXT[n]=j.data.ayahs.map(function(x){return x.text});render()}else TXT['l'+n]=0}).catch(function(){TXT['l'+n]=0})})}
 function atxt(){var a=TXT[st.q.s];if(!a)return '';var t=a[st.q.a-1]||'';if(st.q.a===1&&st.q.s!==1&&t.indexOf('بِسْمِ')===0)t=t.split(' ').slice(4).join(' ');return t}
 /* ===== gapless audio engine ===== */
-var ACX=null,AQB={},AQK=[],aqChain=[],aqTok=0,aqTimer=null,aqPaused=false,AQLOG=[];
+var ACX=null,AQB={},AQP={},AQK=[],aqChain=[],aqTok=0,aqTimer=null,aqPaused=false,AQLOG=[];
 function actx(){if(!ACX){var C=window.AudioContext||window.webkitAudioContext;ACX=new C()}return ACX}
 function aqId(r,s,a){return r+'|'+s+'|'+a}
 function aqAt(s,a,d){if(d>0){if(a<AC[s-1])return[s,a+1];if(s<114)return[s+1,1];return null}if(a>1)return[s,a-1];if(s>1)return[s-1,AC[s-2]];return null}
@@ -102,12 +102,15 @@ function aqGC(){var t=0;for(var i=0;i<AQK.length;i++){var e=AQB[AQK[i]];if(e)t+=
 function aqLoad(s,a){
  var r=st.q.r,k=aqId(r,s,a);
  if(AQB[k])return Promise.resolve(AQB[k]);
+ if(AQP[k])return AQP[k];
  var u=qkey(r,s,a),p;
  if(ofSurah(r,s))p=caches.open(QC).then(function(c){return c.match(u)}).then(function(res){return res||fetch(u,{cache:'no-store'})});
  else p=fetch(u,{cache:'no-store'});
- return Promise.resolve(p).then(function(res){if(!res||!res.ok)throw new Error('net');return res.arrayBuffer()})
+ var ch=Promise.resolve(p).then(function(res){if(!res||!res.ok)throw new Error('net');return res.arrayBuffer()})
  .then(function(ab){return new Promise(function(ok,bad){var ctx=actx();try{ctx.decodeAudioData(ab,ok,bad)}catch(e){bad(e)}})})
  .then(function(buf){var t=aqTrim(buf);t.buf=buf;AQB[k]=t;AQK.push(k);aqGC();return t});
+ ch.then(function(){delete AQP[k]},function(){delete AQP[k]});
+ AQP[k]=ch;return ch;
 }
 function aqStopNodes(){for(var i=0;i<aqChain.length;i++){try{aqChain[i].node.onended=null;aqChain[i].node.stop(0)}catch(e){}}aqChain=[]}
 function aqAdd(pos,when,tok){
